@@ -50,13 +50,15 @@ export interface EasyEDAComponentData {
 // is currently functional as of 2026-09-16. If it stops working, replace it
 // with another public proxy or run your own (e.g. Cloudflare Workers).
 const CORS_PROXIES = [
+  (url: string) =>
+    `https://jlc2kicad-proxy.tomorrow56.workers.dev${new URL(url).pathname}`,
   (url: string) => `https://cors.raghu.workers.dev/?url=${encodeURIComponent(url)}`,
   (url: string) => `https://corsproxy.io/?url=${encodeURIComponent(url)}`,
   (url: string) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
 ];
 
 async function fetchWithProxy(url: string, binary = false): Promise<Response> {
-  let lastError: Error | null = null;
+  const errors: string[] = [];
 
   for (const proxyFn of CORS_PROXIES) {
     const proxyUrl = proxyFn(url);
@@ -68,13 +70,14 @@ async function fetchWithProxy(url: string, binary = false): Promise<Response> {
         signal: AbortSignal.timeout(30000),
       });
       if (resp.ok) return resp;
-      lastError = new Error(`HTTP ${resp.status} from ${proxyUrl}`);
+      errors.push(`${new URL(proxyUrl).hostname}: HTTP ${resp.status}`);
     } catch (e) {
-      lastError = e instanceof Error ? e : new Error(String(e));
+      const message = e instanceof Error ? e.message : String(e);
+      errors.push(`${new URL(proxyUrl).hostname}: ${message}`);
     }
   }
 
-  throw lastError ?? new Error(`All CORS proxies failed for: ${url}`);
+  throw new Error(`All CORS proxies failed: ${errors.join("; ")}`);
 }
 
 /** Fetch symbol + footprint UUIDs for a JLCPCB part number */
