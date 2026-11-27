@@ -149,8 +149,22 @@ uv run pytest -m integration        # 統合テスト（ネットワークアク
 
 ## Web UI に関する注意
 
-- `webui-pages/` はブラウザ内で完結するため、EasyEDA API へのアクセスにパブリック CORS プロキシを使用します。プロキシが一時的に利用できない場合、変換に失敗することがあります。詳細は `webui-pages/README_JP.md` を参照してください。
+- 現在の公開サイトは `webui-pages/` を GitHub Pages にデプロイして運用しています。
+- 変換処理と ZIP ファイルの生成はブラウザ内で実行します。
+- EasyEDA API の部品情報取得には、専用の Cloudflare Worker を優先して使用します。
+  - 接続先: `https://jlc2kicad-proxy.tomorrow56.workers.dev`
+  - Worker は EasyEDA の部品 UUID・シンボル・フットプリント取得 API のみを中継します。
+  - ブラウザからのアクセス許可先は `https://tomorrow56.github.io` です。
+  - 3D モデルはブラウザから EasyEDA のモデル配信サーバーへ直接アクセスして取得します。
+- 専用 Worker に接続できない場合は、既存のパブリック CORS プロキシを順次試します。
+  公開プロキシは停止・認証要求・回数制限などで利用できない場合があります。
+- 接続設定は `webui-pages/src/lib/easyedaApi.ts` の `CORS_PROXIES` で管理しています。
+  フォークして運用する場合は、自分の Worker の URL とアクセス許可先を設定してください。
+- Worker は Cloudflare 側で別途管理します。GitHub Pages のデプロイでは更新されません。
+- `Failed to fetch` が発生した場合は、変換ログに表示される接続先ごとのエラーと、
+  Cloudflare の Worker ログ・使用量を確認してください。
 - `webui/` は Node.js サーバーとして実行し、CORS プロキシを必要とせず直接 EasyEDA API にアクセスできます。
+- GitHub Pages 版の開発手順は [Web UI の日本語 README](webui-pages/README_JP.md) を参照してください。
 
 ## 注意
 
