@@ -6,12 +6,12 @@ GitHub Pages 版の変換画面から EasyEDA API を利用するための専用
 GitHub Pages は静的ファイルを配信し、Cloudflare Workers は API 通信だけを担当します。
 KiCad 形式への変換と ZIP 作成はブラウザ内で行います。
 
-この文書は `webui/documents/` に保存していますが、接続設定の対象は
-`webui-pages/` です。Node.js サーバー版の `webui/` ではありません。
+この文書と Worker コードは `webui-pages/documents/` に保存しています。
+接続設定の対象は GitHub Pages 版の `webui-pages/` です。
 
 - 公開画面: https://tomorrow56.github.io/JLC2KiCad_lib/
 - 専用中継: https://jlc2kicad-proxy.tomorrow56.workers.dev
-- ブラウザ側コード: [easyedaApi.ts](../../webui-pages/src/lib/easyedaApi.ts)
+- ブラウザ側コード: [easyedaApi.ts](../src/lib/easyedaApi.ts)
 - Worker コード: [cloudflare-worker.js](cloudflare-worker.js)
 
 Worker コードは、今回ダッシュボードへ貼り付け、動作確認したコードを保存したものです。

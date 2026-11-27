@@ -17,7 +17,12 @@ JLCPCB / EasyEDA の部品ライブラリを KiCad 形式に変換する、ブ�
 
 ## 技術的な注意点
 
-この GitHub Pages 版は、ブラウザから EasyEDA API にアクセスするために **パブリック CORS プロキシ** を使用しています。CORS プロキシは無料で不安定なことが多いため、変換に失敗する場合は別のプロキシにフォールバックするよう順次試行します。
+この GitHub Pages 版は、ブラウザから EasyEDA API にアクセスするために、
+**専用の Cloudflare Worker** を優先して使用します。
+専用 Worker に接続できない場合は、既存の公開 CORS プロキシを順次試します。
+
+- [中継の技術解説・設定手順](documents/cloudflare-proxy_JP.md)
+- [Cloudflare Worker コード](documents/cloudflare-worker.js)
 
 現在のプロキシ一覧は `webui-pages/src/lib/easyedaApi.ts` の `CORS_PROXIES` を参照してください。
 
